@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OriginGlass — Liquid Optics Engine for OriginOS 7</title>
+  <meta name="description" content="OriginGlass (io.fyndae.originglass) — System-wide iOS 27-class Dual-Kawase Liquid Glass & UI customization module for OriginOS 7." />
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-border: rgba(255, 255, 255, 0.14);
+      --text: #f5f7ff;
+      --muted: rgba(245, 247, 255, 0.68);
+      --accent: #4a86ff;
+      --accent-2: #a855f7;
+      --green: #34c759;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Ambient mesh background */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(74, 134, 255, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.20), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(46, 196, 182, 0.14), transparent 50%);
+      pointer-events: none;
+    }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      margin: 14px auto 0;
+      width: min(1100px, 92%);
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: rgba(16, 19, 28, 0.65);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4a86ff, #a855f7, #ff4d6d);
+      box-shadow: 0 0 14px rgba(74, 134, 255, 0.8);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .pill-ver {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(52, 199, 89, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(52, 199, 89, 0.35);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5.5vw, 4.1rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.72) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(74, 134, 255, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 14px 34px rgba(74, 134, 255, 0.5);
+    }
+
+    .btn-glass {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--surface-border);
+      backdrop-filter: blur(14px);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    /* Interactive Liquid Glass Stage */
+    .stage-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px;
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      backdrop-filter: blur(20px);
+    }
+
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px;
+      text-align: left;
+    }
+
+    .stage-head h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .stage-head span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stage {
+      position: relative;
+      height: 220px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(125deg, #0a2463, #3e92cc, #7b2cbf, #ff6b6b, #ffd166);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .shape-1 {
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #ff4d6d;
+    }
+
+    .shape-2 {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 82px;
+      height: 40px;
+      border-radius: 14px;
+      background: #2ec4b6;
+    }
+
+    .shape-3 {
+      position: absolute;
+      top: 20px;
+      right: 22px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #ffbe0b;
+    }
+
+    .stage-text {
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.92);
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .pill-row {
+      position: absolute;
+      bottom: 16px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .ref-pill {
+      flex: 1;
+      height: 26px;
+      border-radius: 999px;
+    }
+
+    .ref-pill.light { background: rgba(255, 255, 255, 0.85); }
+    .ref-pill.dark { background: rgba(17, 17, 24, 0.82); }
+
+    .lens {
+      position: absolute;
+      width: 196px;
+      height: 102px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px) saturate(170%);
+      -webkit-backdrop-filter: blur(14px) saturate(170%);
+      border: 1.5px solid rgba(255, 255, 255, 0.52);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      cursor: grab;
+      z-index: 5;
+    }
+
+    .lens:active {
+      cursor: grabbing;
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+    }
+
+    .sec-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+
+    .sec-sub {
+      color: var(--muted);
+      margin-bottom: 30px;
+      max-width: 640px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      padding: 22px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      backdrop-filter: blur(16px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Specs / Requirements */
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .spec-box {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .spec-box strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .spec-box span {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Toast notice */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: rgba(20, 24, 36, 0.92);
+      border: 1px solid var(--surface-border);
+      color: #fff;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      padding: 38px 0 54px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(255, 255, 255, 0.35);
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding: 48px 0 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+
+  <nav>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>OriginGlass</span>
+      <span class="pill-ver">v1.1.6</span>
+    </div>
+    <div class="nav-links">
+      <a href="#engines">Engines</a>
+      <a href="#optics">Optics &amp; Blur</a>
+      <a href="#setup">Setup</a>
+      <a href="#credits">Credits</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-badge">OriginOS 7 • Android 15 / 16 • LSPosed API 102</div>
+      <h1>True Liquid Glass<br />for OriginOS 7</h1>
+      <p>
+        A lightweight, Gradle-free LSPosed module delivering iOS 27-class Dual-Kawase GPU blur,
+        AGSL SDF refraction, and live-tunable Liquid Glass across SystemUI, Atomic Island,
+        Launcher, Volume, and 135+ system surfaces.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="showToast('Release APK will be published soon — local build v1.1.6 ready.')">
+          Download v1.1.6 (Coming Soon)
+        </button>
+        <a class="btn btn-glass" href="#engines">Explore Engines</a>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage-head">
+          <div>
+            <h3>Interactive Liquid Glass Preview</h3>
+            <span>Drag the glass lens below — tap to recenter</span>
+          </div>
+          <span class="pill-ver">ACTIVE</span>
+        </div>
+        <div class="stage" id="stage">
+          <div class="shape-1"></div>
+          <div class="shape-2"></div>
+          <div class="shape-3"></div>
+          <div class="stage-text">LIQUID OPTICS • AGSL SDF • ORIGINOS 7</div>
+          <div class="pill-row">
+            <div class="ref-pill light"></div>
+            <div class="ref-pill dark"></div>
+          </div>
+          <div class="lens" id="lens">Liquid Glass</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="engines">
+      <h2 class="sec-title">Core Engines</h2>
+      <p class="sec-sub">
+        Every module is process-isolated, hot-reloads live without restarting your phone,
+        and includes an interactive GPU AGSL Live Preview in Settings.
+      </p>
+      <div class="grid">
+        <div class="card">
+          <span class="card-tag">SystemUI :island</span>
+          <h3>Atomic Island</h3>
+          <p>Fluid dark translucent Liquid Glass, pill/card adaptive layering, Monet color glow, and Live Updates whitelist.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">SystemUI &amp; Plugin</span>
+          <h3>System Liquid Optics</h3>
+          <p>Control Center, Notification Shade, Lock Screen, and system popups with full RGB dispersion, lens refraction, and specular rim controls.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">Notification Shade</span>
+          <h3>Notification Center</h3>
+          <p>Custom wallpaper/image backdrop, large centered clock, text-stroke glass shader, top scroll blur extension, and landscape split layout.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">Status Bar</span>
+          <h3>Status Bar &amp; Capsule</h3>
+          <p>Hide stock battery icon, stack dual-SIM signal bars, live network speed &amp; battery temperature readouts, and glass capsule backdrop.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">Launcher2 &amp; Volume</span>
+          <h3>Launcher &amp; Volume Bar</h3>
+          <p>Native Liquid Glass for open folders and shortcut popups, plus side/expanded volume slider glass with zero visual glitches.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">135+ Packages</span>
+          <h3>Apps &amp; Installer Glass</h3>
+          <p>System-wide Liquid Glass for Gallery, Settings, Files, Package Installer, AppFilter, and OriginUI dialogs with contrast protection.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="optics">
+      <h2 class="sec-title">iOS 27-Class Blur &amp; Security</h2>
+      <p class="sec-sub">
+        Engineered to eliminate blocky low-res NPU downsampling while maintaining 90–120Hz smoothness.
+      </p>
+      <div class="specs">
+        <div class="spec-box">
+          <strong>Dual-Kawase GPU Blur</strong>
+          <span>Bypasses 128px/224px NPU mosaic fallback and enables multi-pass anti-aliased Kawase blur.</span>
+        </div>
+        <div class="spec-box">
+          <strong>Quality Tiers</strong>
+          <span>Choose Low, Medium, High (default), or Ultra Dual-Kawase GPU blur quality.</span>
+        </div>
+        <div class="spec-box">
+          <strong>Live Hot-Reload</strong>
+          <span>Changes apply in ~45ms across SystemUI, Launcher, and apps without rebooting.</span>
+        </div>
+        <div class="spec-box">
+          <strong>Native Active Tile Glass</strong>
+          <span>Active Control Center tiles retain full native OriginOS 7 Liquid Glass refraction and specular rims.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <h2 class="sec-title">Requirements &amp; Setup</h2>
+      <p class="sec-sub">Quick checklist before enabling OriginGlass.</p>
+      <div class="specs">
+        <div class="spec-box">
+          <strong>1. Device &amp; OS</strong>
+          <span>OriginOS 7 (Android 15 / 16) with LSPosed (libxposed API 101+).</span>
+        </div>
+        <div class="spec-box">
+          <strong>2. Enable Scope</strong>
+          <span>Enable OriginGlass in LSPosed; SystemUI, SystemUIPlugin, Launcher2, and Settings are pre-configured.</span>
+        </div>
+        <div class="spec-box">
+          <strong>3. Tune Live</strong>
+          <span>Open OriginGlass Settings, drag the AGSL Live Preview, and tune every parameter in real time.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="credits" class="container">
+    <p>
+      <strong>OriginGlass</strong> (<code>io.fyndae.originglass</code>) —
+      Author: <strong>Rakibul Islam Rifat / Black Rose (Fyndae)</strong>
+    </p>
+    <p style="margin-top: 6px;">
+      Copyright &copy; 2026 Rakibul Islam Rifat (Black Rose / Fyndae). All rights reserved.
+      Upstream base: <a href="https://github.com/LuZe0y/FucSuperX" target="_blank" rel="noopener">FucSuperX by LuZe0y</a> (GPL-3.0).
+    </p>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const lens = document.getElementById('lens');
+    const toast = document.getElementById('toast');
+
+    let dragging = false;
+    let moved = false;
+    let startX = 0, startY = 0;
+    let curX = 0, curY = 0;
+
+    lens.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      moved = false;
+      startX = e.clientX - curX;
+      startY = e.clientY - curY;
+      lens.setPointerCapture(e.pointerId);
+    });
+
+    lens.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx - curX) > 3 || Math.abs(dy - curY) > 3) moved = true;
+      const maxX = (stage.clientWidth - lens.clientWidth) / 2 - 6;
+      const maxY = (stage.clientHeight - lens.clientHeight) / 2 - 6;
+      curX = Math.max(-maxX, Math.min(maxX, dx));
+      curY = Math.max(-maxY, Math.min(maxY, dy));
+      lens.style.transform = `translate(${curX}px, ${curY}px)`;
+    });
+
+    lens.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) {
+        curX = 0;
+        curY = 0;
+        lens.style.transition = 'transform 0.25s ease';
+        lens.style.transform = 'translate(0px, 0px)';
+        setTimeout(() => { lens.style.transition = ''; }, 260);
+      }
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+  </script>
+</body>
+</html>
