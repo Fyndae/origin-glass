@@ -3,7 +3,7 @@
 True iOS 27-class **Liquid Glass** & **High-Res Dual-Kawase GPU Blur Engine** for **OriginOS 7** (Android 15 / 16, LSPosed `libxposed` API 102).
 
 - **Package:** `io.fyndae.originglass`
-- **Current Version:** `1.1.6` (`versionCode = 116`)
+- **Current Version:** `1.1.7` (`versionCode = 117`)
 - **Platform:** OriginOS 7 (Android 15 / 16) — `minSdkVersion 31`, `targetSdkVersion 35`
 - **Live Site:** https://fyndae.github.io/origin-glass/
 
@@ -24,7 +24,7 @@ True iOS 27-class **Liquid Glass** & **High-Res Dual-Kawase GPU Blur Engine** fo
 
 ## Installation
 
-1. Download `OriginGlass_v1.1.6.apk` from [Releases](https://github.com/Fyndae/origin-glass/releases/tag/v1.1.6).
+1. Download `OriginGlass_v1.1.7.apk` from [Releases](https://github.com/Fyndae/origin-glass/releases/tag/v1.1.7).
 2. Install the APK and enable **OriginGlass** in **LSPosed Manager** (`libxposed` API 101+).
 3. Open **OriginGlass Settings** to customize Liquid Glass optics and blur quality.
 

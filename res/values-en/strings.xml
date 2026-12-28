@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OriginGlass</string>
+    <string name="app_description">System-wide Liquid Glass &amp; UI customization module for OriginOS 7 (by Fyndae, based on FucSuperX GPL-3.0)</string>
+</resources>
